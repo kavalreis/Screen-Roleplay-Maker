@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST="{\"app\\\\page.tsx -> @/components/Editor\":{\"id\":\"app\\\\page.tsx -> @/components/Editor\",\"files\":[\"static/chunks/_app-pages-browser_src_components_Editor_tsx.js\"]},\"components\\\\CanvasViewport.tsx -> @/lib/actions\":{\"id\":\"components\\\\CanvasViewport.tsx -> @/lib/actions\",\"files\":[]}}"

@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  /* Redmont MC brand tokens (RGB triplets so Tailwind opacity modifiers work) */
+  --primary: 139 0 0; /* #8B0000 fills: primary buttons, active segments */
+  --primary-hover: 110 0 0; /* #6E0000 */
+  --primary-active: 87 0 0; /* #570000 */
+  --secondary: 163 22 33; /* #A31621 */
+  --accent: 198 40 40; /* #C62828 text, borders, focus, toggles (readable on dark) */
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #141416;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a44 transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #3a3a44;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  border: 2px solid #1c1c20;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  border: 2px solid #1c1c20;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+select option,
+select optgroup {
+  background: #23232a;
+  color: #e5e5e5;
+}
