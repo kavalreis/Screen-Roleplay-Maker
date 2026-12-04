@@ -1,4 +1,5 @@
 import { defaultPlacement } from "./layout";
+import { DEFAULT_ME_COLOR } from "./lineRules";
 import type { LayerKind, Mode, Project, TextLayer, TextStyle } from "./types";
 
 export const DEFAULT_FONT = "Arimo";
@@ -22,6 +23,7 @@ export function defaultSampStyle(): TextStyle {
     lineHeight: 1.18,
     letterSpacing: 0,
     color: "#ffffff",
+    meColor: DEFAULT_ME_COLOR,
     opacity: 1,
     shadow: { enabled: false, offsetX: 1, offsetY: 1, color: "#000000" },
     outline: { enabled: true, width: 2, color: "#000000" },
@@ -37,6 +39,7 @@ export function defaultGtavStyle(): TextStyle {
     lineHeight: 1.3,
     letterSpacing: 0,
     color: "#ffffff",
+    meColor: DEFAULT_ME_COLOR,
     opacity: 1,
     shadow: { enabled: true, offsetX: 2, offsetY: 2, color: "#000000" },
     outline: { enabled: false, width: 1, color: "#000000" },
@@ -54,7 +57,7 @@ export function uid(prefix = "l"): string {
 const SAMPLE_TOP = [
   "[21:45:32] John_Doe says: Hello, how are you?",
   "[21:45:35] Jane_Doe says: I'm fine, thank you.",
-  "[21:45:40] * John_Doe {C2A2DA}nods and smiles.",
+  "[21:45:40] * John_Doe nods and smiles.",
 ].join("\n");
 
 const SAMPLE_BOTTOM = [
@@ -74,6 +77,7 @@ export function createLayer(kind: LayerKind, overrides: Partial<TextLayer> = {})
     lineSpacing: 0,
     maxWidth: 0,
     removeTimestamp: kind !== "extra",
+    meDetect: true,
     styles: defaultStyles(),
   };
   return { ...base, ...overrides };

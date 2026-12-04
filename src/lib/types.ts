@@ -25,6 +25,7 @@ export interface TextStyle {
   lineHeight: number; // multiplier of fontSize
   letterSpacing: number; // px
   color: string; // default text colour, #rrggbb
+  meColor: string; // colour of lines detected as /me (start with "*"), #rrggbb
   opacity: number; // 0..1
   shadow: ShadowStyle;
   outline: OutlineStyle;
@@ -46,6 +47,7 @@ export interface TextLayer {
   lineSpacing: number; // extra px added between lines
   maxWidth: number; // 0 = no wrapping
   removeTimestamp: boolean;
+  meDetect: boolean; // lines starting with "*" are /me lines (marker hidden, meColor applied)
   styles: Record<Mode, TextStyle>;
 }
 

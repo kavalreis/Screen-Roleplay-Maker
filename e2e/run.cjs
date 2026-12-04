@@ -420,6 +420,86 @@ print(a.size, b.size, ImageChops.difference(a,b).getbbox())
     eq(res, "(800, 600) (800, 600) None", "preview vs export");
   });
 
+  await check("/me auto detection: purple on '*' lines only, * not drawn, toggle/colour/reset work, same in PNG/JPG/WEBP export, extra layer too", async () => {
+    const purple = (tol = 28) =>
+      page.evaluate((tol) => {
+        const c = document.querySelector('[data-testid="preview-canvas"]');
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 194) < tol && Math.abs(d[i + 1] - 162) < tol && Math.abs(d[i + 2] - 218) < tol) n++;
+        return n;
+      }, tol);
+    const me = page.locator('[data-testid="me-settings"]');
+    // isolate: clear bottom, extra layers are removed later by their own test
+    await page.click('[data-testid="tab-bottom"]');
+    await setText("bottom", "");
+    await page.click('[data-testid="tab-top"]');
+    await setText("top", "John Doe says: Hello *world.\nJohn Doe says: *Hi\n[21:30:15] John Doe says: * not me");
+    eq(await purple(), 0, "no /me expected: * is mid-line");
+    // typing a /me line goes live without any button
+    await setText("top", "   * John Doe takes a seat.\nJohn Doe says: Hello, how are you?");
+    const n1 = await purple();
+    ok(n1 > 150, `expected purple /me pixels, got ${n1}`);
+    let prev = await page.textContent('[data-testid="preview-top"]');
+    ok(!prev.includes("*") && prev.includes("John Doe takes a seat.") && !prev.includes("/me"), "result preview must not show * or /me: " + prev);
+    eq(await page.inputValue('[data-testid="text-top"]'), "   * John Doe takes a seat.\nJohn Doe says: Hello, how are you?", "source text untouched");
+    // timestamp removal + /me together
+    await setText("top", "[21:30:15] * John Doe opens the door.");
+    ok((await purple()) > 150, "timestamp + /me");
+    await page.click('[data-testid="tab-top"] >> nth=0');
+    // toggle off -> * visible again, no purple
+    await me.locator('[role="switch"]').click();
+    await waitDraw();
+    eq(await purple(), 0, "disabled => no purple");
+    prev = await page.textContent('[data-testid="preview-top"]');
+    ok(prev.includes("* John Doe opens the door."), "disabled => * shown: " + prev);
+    await me.locator('[role="switch"]').click();
+    await waitDraw();
+    ok((await purple()) > 150, "re-enabled");
+    // custom colour then reset
+    await me.locator('input[aria-label="/me text color"] + input').fill("#00ff00");
+    await waitDraw();
+    eq(await purple(), 0, "colour changed");
+    ok((await page.evaluate(() => {
+      const c = document.querySelector('[data-testid="preview-canvas"]');
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] < 40 && d[i + 1] > 215 && d[i + 2] < 40) n++;
+      return n;
+    })) > 100, "green /me pixels");
+    await page.click('button:has-text("Reset to Default Color")');
+    await waitDraw();
+    ok((await purple()) > 150, "reset restores #C2A2DA");
+    // additional text layer supports /me too
+    const before = await purple();
+    await page.click('[data-testid="tab-text"]');
+    await page.click('[data-testid="add-text"]');
+    await setText("extra", "* Extra me line");
+    ok((await purple()) > before + 100, "extra layer /me");
+    await page.click("text=Delete this text");
+    await waitDraw();
+    // export in all three formats keeps the colour
+    await page.click('[data-testid="tab-top"]');
+    const shots = {};
+    for (const [label, ext] of [["PNG", "png"], ["JPG", "jpg"], ["WEBP", "webp"]]) {
+      await page.click(`button:has-text("${label}")`);
+      const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-testid="export-btn"]')]);
+      shots[ext] = path.join(OUT, `me-export.${ext}`);
+      await dl.saveAs(shots[ext]);
+    }
+    await page.click('button:has-text("PNG")');
+    const res = execFileSync("python3", ["-I", "-c", `
+from PIL import Image
+for f in ${JSON.stringify(Object.values(shots))}:
+    im = Image.open(f).convert("RGB")
+    n = sum(1 for p in im.getdata() if abs(p[0]-194)<40 and abs(p[1]-162)<40 and abs(p[2]-218)<40)
+    print(n)
+`]).toString().trim().split("\n").map(Number);
+    ok(res.every((n) => n > 100), `purple pixels in exports png/jpg/webp: ${res}`);
+    // leave the same kind of text behind that later tests (save/load, autosave) look for
+    await setText("top", "[21:45:32] John_Doe says: Hello, how are you?\n[21:45:35] Jane_Doe replies: I'm fine.");
+  });
+
   await check("default export file name pattern SSRP_Screenshot_[Date]_[Time]; JPG & WEBP export with quality", async () => {
     await page.fill('[data-testid="filename"]', "");
     await page.click('button:has-text("JPG")');

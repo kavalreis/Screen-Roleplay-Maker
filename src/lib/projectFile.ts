@@ -21,6 +21,7 @@ export function normalizeStyle(raw: unknown, d: TextStyle): TextStyle {
     lineHeight: num(r.lineHeight, d.lineHeight, 0.5, 4),
     letterSpacing: num(r.letterSpacing, d.letterSpacing, -20, 50),
     color: hex(r.color, d.color),
+    meColor: hex(r.meColor, d.meColor),
     opacity: num(r.opacity, d.opacity, 0, 1),
     shadow: {
       enabled: bool(sh.enabled, d.shadow.enabled),
@@ -56,6 +57,7 @@ function normalizeLayer(raw: unknown, fallbackKind: TextLayer["kind"]): TextLaye
     lineSpacing: num(r.lineSpacing, 0, -50, 200),
     maxWidth: num(r.maxWidth, 0, 0, MAX_CANVAS),
     removeTimestamp: bool(r.removeTimestamp, d.removeTimestamp),
+    meDetect: bool(r.meDetect, d.meDetect),
     styles: {
       samp: normalizeStyle(st.samp, defs.samp),
       gtav: normalizeStyle(st.gtav, defs.gtav),

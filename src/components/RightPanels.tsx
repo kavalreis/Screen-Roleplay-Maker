@@ -22,6 +22,7 @@ import {
 import { type ExportFormat, type FitMode, type TextLayer } from "@/lib/types";
 import { useEditor } from "@/store/editor";
 import { useUi } from "@/store/ui";
+import { DEFAULT_ME_COLOR } from "@/lib/lineRules";
 import { Btn, ColorField, cx, Note, NumField, Row, Section, Segmented, Select, SliderField, Toggle } from "./ui";
 
 export function RightSidebar() {
@@ -170,6 +171,7 @@ function TypographySection() {
   const mode = useEditor((s) => s.project.mode);
   const canvasH = useEditor((s) => s.project.canvas.height);
   const updateStyle = useEditor((s) => s.updateStyle);
+  const updateLayer = useEditor((s) => s.updateLayer);
   const applyAll = useEditor((s) => s.applyStyleToAll);
   const customFonts = useUi((s) => s.customFonts);
   const [fontError, setFontError] = useState("");
@@ -254,6 +256,15 @@ function TypographySection() {
       <Row label="Letter space">
         <SliderField ariaLabel="Letter spacing" value={s.letterSpacing} min={-5} max={20} step={0.1} decimals={1} onChange={(v) => set((x) => ({ ...x, letterSpacing: v }), "ls")} suffix="px" />
       </Row>
+      <div className="space-y-2 rounded-md border border-line bg-white/[0.02] p-2.5" data-testid="me-settings">
+        <Toggle checked={layer.meDetect} onChange={(v) => updateLayer(layer.id, { meDetect: v })} label="Enable /me Auto Detection" hint="A line that starts with * is treated as /me and gets the colour below. The * is only a marker and is not drawn. Turn off to show every * as normal text." />
+        <Row label="/me color">
+          <ColorField ariaLabel="/me text color" value={s.meColor} onChange={(v) => set((x) => ({ ...x, meColor: v }), "mecolor")} />
+        </Row>
+        <Btn variant="ghost" disabled={s.meColor.toLowerCase() === DEFAULT_ME_COLOR} onClick={() => set((x) => ({ ...x, meColor: DEFAULT_ME_COLOR }), "mecolor")} title="Restore the default /me colour (#C2A2DA)">
+          Reset to Default Color
+        </Btn>
+      </div>
       <Btn onClick={() => applyAll(layer.id)} title="Copy this layer's typography and colours to every other layer in the current mode">
         Apply style to all layers
       </Btn>

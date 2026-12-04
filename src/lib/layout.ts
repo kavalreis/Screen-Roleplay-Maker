@@ -1,4 +1,5 @@
 import { parseColorSegments, processText, wrapSegments, type Measure } from "./chatlog";
+import { classifyLine, roleColor } from "./lineRules";
 import type { Rect, Segment, TextLayer, TextStyle } from "./types";
 
 export interface LaidOutLayer {
@@ -26,7 +27,9 @@ export function layoutLayer(
   const rawLines = processText(layer.text, layer.removeTimestamp);
   const lines: Segment[][] = [];
   for (const raw of rawLines) {
-    const segs = parseColorSegments(raw, style.color);
+    // Pipeline: timestamp removal (above) -> /me detection -> colour codes -> wrap
+    const { text, role } = classifyLine(raw, { me: layer.meDetect });
+    const segs = parseColorSegments(text, role ? roleColor(role, style) : style.color);
     lines.push(...wrapSegments(segs, layer.maxWidth, measure));
   }
   const lineWidths = lines.map((l) => l.reduce((sum, s) => sum + measure(s.text), 0));

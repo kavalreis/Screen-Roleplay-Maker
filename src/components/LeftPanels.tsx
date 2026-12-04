@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ClipboardPaste, Eye, EyeOff, Image as ImageIcon, La
 import { useMemo, useRef, useState } from "react";
 import { pickAndImportImage } from "@/lib/actions";
 import { parseColorSegments, processText, stripTimestamp } from "@/lib/chatlog";
+import { classifyLine, roleColor } from "@/lib/lineRules";
 import { BACKGROUND_ID, type TextLayer } from "@/lib/types";
 import { useEditor } from "@/store/editor";
 import { useUi, type LeftTab } from "@/store/ui";
@@ -143,6 +144,7 @@ function ChatPanel({ layerId }: { layerId: "top" | "bottom" }) {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const [showPreview, setShowPreview] = useState(true);
   const [showCodes, setShowCodes] = useState(false);
+  const mode = useEditor((s) => s.project.mode);
   if (!layer) return null;
 
   const raw = processText(layer.text, false);
@@ -171,7 +173,7 @@ function ChatPanel({ layerId }: { layerId: "top" | "bottom" }) {
           value={layer.text}
           spellCheck={false}
           onChange={(e) => update(layerId, { text: e.target.value }, `text:${layerId}`)}
-          placeholder={"[21:45:32] John_Doe says: Hello!\n{FF0000}Red {FFFFFF}white"}
+          placeholder={"[21:45:32] John_Doe says: Hello!\n* John_Doe waves.  (a leading * = /me)\n{FF0000}Red {FFFFFF}white"}
           rows={9}
           className="w-full resize-y rounded-md border border-line bg-[#111114] p-2 font-mono text-xs leading-5 text-neutral-200 outline-none focus:border-accent"
         />
@@ -217,7 +219,12 @@ function ChatPanel({ layerId }: { layerId: "top" | "bottom" }) {
               {processed.length === 0 && <span className="text-muted">(empty)</span>}
               {processed.map((l, i) => (
                 <div key={i} className="whitespace-pre-wrap break-words">
-                  {parseColorSegments(l, "#ffffff").map((s, j) => (
+                  {(() => {
+                    // same pipeline as the canvas: timestamp removal (above) -> /me detection -> colour codes
+                    const style = layer.styles[mode];
+                    const c = classifyLine(l, { me: layer.meDetect });
+                    return parseColorSegments(c.text, c.role ? roleColor(c.role, style) : style.color);
+                  })().map((s, j) => (
                     <span key={j} style={{ color: s.color }}>
                       {s.text}
                     </span>
