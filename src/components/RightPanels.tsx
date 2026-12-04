@@ -257,7 +257,7 @@ function TypographySection() {
         <SliderField ariaLabel="Letter spacing" value={s.letterSpacing} min={-5} max={20} step={0.1} decimals={1} onChange={(v) => set((x) => ({ ...x, letterSpacing: v }), "ls")} suffix="px" />
       </Row>
       <div className="space-y-2 rounded-md border border-line bg-white/[0.02] p-2.5" data-testid="me-settings">
-        <Toggle checked={layer.meDetect} onChange={(v) => updateLayer(layer.id, { meDetect: v })} label="Enable /me Auto Detection" hint="A line that starts with * is treated as /me and gets the colour below. The * is only a marker and is not drawn. Turn off to show every * as normal text." />
+        <Toggle checked={layer.meDetect} onChange={(v) => updateLayer(layer.id, { meDetect: v })} label="Enable /me Auto Detection" hint="A line that starts with * is treated as /me and gets the colour below (the * stays visible). Turn off to colour every line normally." />
         <Row label="/me color">
           <ColorField ariaLabel="/me text color" value={s.meColor} onChange={(v) => set((x) => ({ ...x, meColor: v }), "mecolor")} />
         </Row>

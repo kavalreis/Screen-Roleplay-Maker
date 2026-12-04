@@ -1,8 +1,8 @@
 /**
  * Line-role detection (pipeline step 3: after timestamp removal, before colour-code parsing).
  *
- * A "rule" looks at ONE line and, if it recognises a roleplay format, returns the line's text with
- * the marker removed. The marker is only a detection hint, so it is never drawn and nothing is added.
+ * A "rule" looks at ONE line and, if it recognises a roleplay format, returns the line's text to draw.
+ * For /me the "*" stays visible (like in-game); it only decides the colour. Nothing is added to the text.
  * To support another format later (e.g. "/do" lines), add a role to `LineRole`, a rule to `RULES`
  * and a colour to `roleColor` — nothing else in the renderer needs to change.
  */
@@ -11,7 +11,7 @@ import type { TextStyle } from "./types";
 export type LineRole = "me";
 
 export interface ClassifiedLine {
-  /** Line text with any detection marker removed (colour codes inside it are untouched). */
+  /** Line text to draw (leading indentation dropped; colour codes inside it are untouched). */
   text: string;
   /** Detected role, or null for a normal chat line. */
   role: LineRole | null;
@@ -19,13 +19,13 @@ export interface ClassifiedLine {
 
 interface LineRule {
   role: LineRole;
-  /** Returns the text without its marker when the line matches, otherwise null. */
+  /** Returns the text to draw when the line matches, otherwise null. */
   match: (line: string) => string | null;
 }
 
 // Optional indentation, optional colour codes, then a single "*" at the START of the line.
 // "**" is not a marker (separators / emphasis), and a bare "*" with no content is left as text.
-const ME_RE = /^(\s*)((?:\{#?[0-9a-fA-F]{6}\}\s*)*)\*(?!\*)[ \t]*(?=\S)/;
+const ME_RE = /^(\s*)((?:\{#?[0-9a-fA-F]{6}\}\s*)*)\*(?!\*)(?=[ \t]*\S)/;
 
 const RULES: LineRule[] = [
   {
@@ -33,7 +33,7 @@ const RULES: LineRule[] = [
     match: (line) => {
       const m = ME_RE.exec(line);
       if (!m) return null;
-      return m[2] + line.slice(m[0].length); // keep leading colour codes, drop indent + "*" + gap
+      return m[2] + "*" + line.slice(m[0].length); // drop only the indentation; "*" and the text stay
     },
   },
 ];

@@ -420,7 +420,7 @@ print(a.size, b.size, ImageChops.difference(a,b).getbbox())
     eq(res, "(800, 600) (800, 600) None", "preview vs export");
   });
 
-  await check("/me auto detection: purple on '*' lines only, * not drawn, toggle/colour/reset work, same in PNG/JPG/WEBP export, extra layer too", async () => {
+  await check("/me auto detection: purple on '*' lines only, * kept, toggle/colour/reset work, same in PNG/JPG/WEBP export, extra layer too", async () => {
     const purple = (tol = 28) =>
       page.evaluate((tol) => {
         const c = document.querySelector('[data-testid="preview-canvas"]');
@@ -441,7 +441,7 @@ print(a.size, b.size, ImageChops.difference(a,b).getbbox())
     const n1 = await purple();
     ok(n1 > 150, `expected purple /me pixels, got ${n1}`);
     let prev = await page.textContent('[data-testid="preview-top"]');
-    ok(!prev.includes("*") && prev.includes("John Doe takes a seat.") && !prev.includes("/me"), "result preview must not show * or /me: " + prev);
+    ok(prev.includes("* John Doe takes a seat.") && !prev.includes("/me"), "result preview keeps the * and adds no /me: " + prev);
     eq(await page.inputValue('[data-testid="text-top"]'), "   * John Doe takes a seat.\nJohn Doe says: Hello, how are you?", "source text untouched");
     // timestamp removal + /me together
     await setText("top", "[21:30:15] * John Doe opens the door.");

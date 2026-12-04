@@ -173,7 +173,7 @@ function ChatPanel({ layerId }: { layerId: "top" | "bottom" }) {
           value={layer.text}
           spellCheck={false}
           onChange={(e) => update(layerId, { text: e.target.value }, `text:${layerId}`)}
-          placeholder={"[21:45:32] John_Doe says: Hello!\n* John_Doe waves.  (a leading * = /me)\n{FF0000}Red {FFFFFF}white"}
+          placeholder={"[21:45:32] John_Doe says: Hello!\n* John_Doe waves.  (a leading * = /me colour)\n{FF0000}Red {FFFFFF}white"}
           rows={9}
           className="w-full resize-y rounded-md border border-line bg-[#111114] p-2 font-mono text-xs leading-5 text-neutral-200 outline-none focus:border-accent"
         />
