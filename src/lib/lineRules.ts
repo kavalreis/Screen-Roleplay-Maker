@@ -1,8 +1,9 @@
 /**
  * Line-role detection (pipeline step 3: after timestamp removal, before colour-code parsing).
  *
- * A "rule" looks at ONE line and, if it recognises a roleplay format, returns the line's text to draw.
- * For /me the "*" stays visible (like in-game); it only decides the colour. Nothing is added to the text.
+ * A "rule" looks at ONE line and decides its role. For /me the text is returned EXACTLY as typed:
+ * the "*" is a visible character, spacing is untouched, nothing is added or removed. Detection only
+ * decides the colour.
  * To support another format later (e.g. "/do" lines), add a role to `LineRole`, a rule to `RULES`
  * and a colour to `roleColor` — nothing else in the renderer needs to change.
  */
@@ -11,7 +12,7 @@ import type { TextStyle } from "./types";
 export type LineRole = "me";
 
 export interface ClassifiedLine {
-  /** Line text to draw (leading indentation dropped; colour codes inside it are untouched). */
+  /** Line text to draw. Identical to the input line: classification never edits text. */
   text: string;
   /** Detected role, or null for a normal chat line. */
   role: LineRole | null;
@@ -31,9 +32,8 @@ const RULES: LineRule[] = [
   {
     role: "me",
     match: (line) => {
-      const m = ME_RE.exec(line);
-      if (!m) return null;
-      return m[2] + "*" + line.slice(m[0].length); // drop only the indentation; "*" and the text stay
+      if (!ME_RE.test(line)) return null;
+      return line;
     },
   },
 ];

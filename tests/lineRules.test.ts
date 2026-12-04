@@ -15,11 +15,16 @@ describe("/me detection rules", () => {
     expect(classifyLine("John Doe says: Hello *world.", on)).toEqual({ text: "John Doe says: Hello *world.", role: null });
   });
   it("Test 3: leading spaces are ignored", () => {
-    expect(classifyLine("   * John Doe takes a seat.", on)).toEqual({ text: "* John Doe takes a seat.", role: "me" });
+    expect(classifyLine("   * John Doe takes a seat.", on)).toEqual({ text: "   * John Doe takes a seat.", role: "me" });
     expect(classifyLine("\t*John Doe takes a seat.", on).role).toBe("me");
   });
   it("Test 4: John Doe says: *Hello. is untouched", () => {
     expect(classifyLine("John Doe says: *Hello.", on)).toEqual({ text: "John Doe says: *Hello.", role: null });
+  });
+  it("*Austin (no space), '* Austin' and indented lines are all /me and returned byte-for-byte", () => {
+    for (const l of ["*Austin Barney opens the door.", "* Austin Barney opens the door.", "  *  Austin Barney opens the door.", "\t* Austin"]) {
+      expect(classifyLine(l, on)).toEqual({ text: l, role: "me" });
+    }
   });
   it("keeps the text after the marker exactly (including inner * and spaces)", () => {
     expect(classifyLine("* John  Doe *waves* at  you", on).text).toBe("* John  Doe *waves* at  you");
@@ -53,6 +58,15 @@ describe("/me in the layout pipeline", () => {
   });
   it("Test 5: timestamp removal first, then /me detection", () => {
     expect(run("[21:30:15] * John Doe opens the door.", { removeTimestamp: true })[0]).toEqual([{ t: "* John Doe opens the door.", c: ME }]);
+  });
+  it("whole /me line incl. the * gets the /me colour; spacing is preserved", () => {
+    expect(run("*Austin pushes the door.\n  * Austin closes it.", { removeTimestamp: false }).map((l) => l[0])).toEqual([
+      { t: "*Austin pushes the door.", c: ME },
+      { t: "  * Austin closes it.", c: ME },
+    ]);
+  });
+  it("timestamp removal keeps the * (no space after it)", () => {
+    expect(run("[21:30:15] *Austin opens the door.", { removeTimestamp: true })[0]).toEqual([{ t: "*Austin opens the door.", c: ME }]);
   });
   it("with timestamp removal OFF a timestamped line is not /me (marker not at line start)", () => {
     expect(run("[21:30:15] * John Doe opens the door.", { removeTimestamp: false })[0]).toEqual([{ t: "[21:30:15] * John Doe opens the door.", c: style.color }]);
